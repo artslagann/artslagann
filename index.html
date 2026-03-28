@@ -1,0 +1,976 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>漢字 — Estudo de Kanji</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@300;400;700&family=Noto+Serif+JP:wght@400;700&family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #1a1209;
+    --paper: #f5f0e8;
+    --aged: #e8e0cc;
+    --red: #c0392b;
+    --red-dark: #922b21;
+    --gold: #b8860b;
+    --muted: #7a6e5f;
+    --shadow: rgba(26,18,9,0.15);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--paper);
+    color: var(--ink);
+    font-family: 'Cormorant Garamond', 'Noto Serif JP', serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Background texture */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      radial-gradient(ellipse at 20% 0%, rgba(184,134,11,0.07) 0%, transparent 60%),
+      radial-gradient(ellipse at 80% 100%, rgba(192,57,43,0.06) 0%, transparent 60%),
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* Header */
+  header {
+    position: relative;
+    z-index: 1;
+    text-align: center;
+    padding: 2.5rem 1rem 1.5rem;
+    border-bottom: 1px solid rgba(26,18,9,0.12);
+  }
+
+  .header-jp {
+    font-family: 'Noto Serif JP', serif;
+    font-size: clamp(2.2rem, 6vw, 3.5rem);
+    font-weight: 700;
+    letter-spacing: 0.3em;
+    color: var(--ink);
+    line-height: 1;
+    display: block;
+  }
+
+  .header-sub {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1rem;
+    font-weight: 400;
+    font-style: italic;
+    color: var(--muted);
+    letter-spacing: 0.15em;
+    margin-top: 0.4rem;
+    display: block;
+  }
+
+  .hanko {
+    display: inline-block;
+    width: 52px; height: 52px;
+    border: 2.5px solid var(--red);
+    border-radius: 4px;
+    color: var(--red);
+    font-family: 'Noto Serif JP', serif;
+    font-size: 0.65rem;
+    font-weight: 700;
+    line-height: 1.2;
+    text-align: center;
+    padding: 6px 4px;
+    transform: rotate(-8deg);
+    position: absolute;
+    top: 2rem; right: 2rem;
+    letter-spacing: 0.05em;
+    opacity: 0.85;
+    writing-mode: vertical-rl;
+  }
+
+  /* Level tabs */
+  .levels {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    justify-content: center;
+    gap: 0;
+    padding: 1.5rem 1rem 0;
+    flex-wrap: wrap;
+  }
+
+  .level-btn {
+    background: none;
+    border: 1px solid rgba(26,18,9,0.2);
+    border-bottom: none;
+    padding: 0.5rem 1.4rem;
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    color: var(--muted);
+    cursor: pointer;
+    transition: all 0.2s;
+    position: relative;
+    margin-bottom: -1px;
+  }
+
+  .level-btn:first-child { border-radius: 6px 0 0 0; }
+  .level-btn:last-child  { border-radius: 0 6px 0 0; }
+
+  .level-btn:hover { color: var(--ink); background: rgba(26,18,9,0.04); }
+
+  .level-btn.active {
+    color: var(--red);
+    background: var(--paper);
+    border-color: rgba(26,18,9,0.18);
+    border-bottom: 1px solid var(--paper);
+    z-index: 2;
+  }
+
+  .level-btn .badge {
+    font-size: 0.65rem;
+    background: var(--aged);
+    color: var(--muted);
+    padding: 1px 5px;
+    border-radius: 10px;
+    margin-left: 5px;
+    vertical-align: middle;
+  }
+  .level-btn.active .badge { background: rgba(192,57,43,0.1); color: var(--red); }
+
+  /* Main area */
+  main {
+    position: relative;
+    z-index: 1;
+    max-width: 820px;
+    margin: 0 auto;
+    padding: 0 1rem 3rem;
+    border-top: 1px solid rgba(26,18,9,0.18);
+    margin-top: 0;
+  }
+
+  /* Progress bar */
+  .progress-wrap {
+    padding: 1.2rem 0 0.5rem;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+  }
+
+  .progress-bar {
+    flex: 1;
+    height: 3px;
+    background: var(--aged);
+    border-radius: 2px;
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--gold), var(--red));
+    border-radius: 2px;
+    transition: width 0.4s ease;
+  }
+
+  .progress-text {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 0.9rem;
+    color: var(--muted);
+    white-space: nowrap;
+    min-width: 60px;
+    text-align: right;
+  }
+
+  /* Card area */
+  .card-area {
+    perspective: 1200px;
+    margin: 1.5rem auto;
+    max-width: 540px;
+    height: 340px;
+    cursor: pointer;
+  }
+
+  .card-inner {
+    width: 100%; height: 100%;
+    position: relative;
+    transform-style: preserve-3d;
+    transition: transform 0.55s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  .card-inner.flipped { transform: rotateY(180deg); }
+
+  .card-face {
+    position: absolute;
+    inset: 0;
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+    border-radius: 4px;
+    border: 1px solid rgba(26,18,9,0.14);
+    background: #fdfaf3;
+    box-shadow:
+      2px 2px 0 rgba(26,18,9,0.04),
+      4px 4px 12px rgba(26,18,9,0.08),
+      0 0 0 1px rgba(255,255,255,0.6) inset;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 2rem;
+  }
+
+  /* Decorative corners */
+  .card-face::before, .card-face::after {
+    content: '';
+    position: absolute;
+    width: 16px; height: 16px;
+    border-color: rgba(184,134,11,0.3);
+    border-style: solid;
+  }
+  .card-face::before { top: 10px; left: 10px; border-width: 1px 0 0 1px; }
+  .card-face::after  { bottom: 10px; right: 10px; border-width: 0 1px 1px 0; }
+
+  .card-back { transform: rotateY(180deg); }
+
+  /* Front face */
+  .kanji-display {
+    font-family: 'Noto Serif JP', serif;
+    font-size: clamp(5rem, 15vw, 8rem);
+    font-weight: 700;
+    color: var(--ink);
+    line-height: 1;
+    text-shadow: 2px 3px 8px rgba(26,18,9,0.12);
+    transition: transform 0.2s;
+  }
+
+  .card-face:hover .kanji-display { transform: scale(1.03); }
+
+  .hint-flip {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 0.78rem;
+    font-style: italic;
+    color: var(--muted);
+    margin-top: 1.5rem;
+    letter-spacing: 0.08em;
+    opacity: 0.7;
+  }
+
+  /* Back face */
+  .back-content { width: 100%; text-align: center; }
+
+  .reading-on, .reading-kun {
+    display: inline-block;
+    font-family: 'Noto Sans JP', sans-serif;
+    font-size: 0.8rem;
+    padding: 2px 10px;
+    border-radius: 12px;
+    margin: 0 3px 6px;
+    letter-spacing: 0.05em;
+  }
+
+  .reading-on  { background: rgba(192,57,43,0.08); color: var(--red-dark); border: 1px solid rgba(192,57,43,0.2); }
+  .reading-kun { background: rgba(184,134,11,0.08); color: #7a5c00; border: 1px solid rgba(184,134,11,0.2); }
+
+  .label-on, .label-kun {
+    font-size: 0.62rem;
+    text-transform: uppercase;
+    letter-spacing: 0.15em;
+    color: var(--muted);
+    font-family: 'Cormorant Garamond', serif;
+    display: block;
+    margin-bottom: 4px;
+    margin-top: 8px;
+  }
+
+  .meaning {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.4rem;
+    font-weight: 600;
+    color: var(--ink);
+    margin: 0.7rem 0 0.3rem;
+    letter-spacing: 0.02em;
+  }
+
+  .stroke-count {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 0.8rem;
+    color: var(--muted);
+    font-style: italic;
+  }
+
+  .divider {
+    width: 40px; height: 1px;
+    background: linear-gradient(90deg, transparent, var(--aged), transparent);
+    margin: 0.8rem auto;
+  }
+
+  .examples-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.18em;
+    color: var(--muted);
+    margin-bottom: 0.5rem;
+  }
+
+  .examples {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    justify-content: center;
+  }
+
+  .example-word {
+    background: var(--aged);
+    border-radius: 3px;
+    padding: 4px 10px;
+    text-align: center;
+    font-family: 'Noto Serif JP', serif;
+  }
+
+  .ex-jp {
+    font-size: 0.9rem;
+    font-weight: 700;
+    color: var(--ink);
+    display: block;
+  }
+
+  .ex-read {
+    font-size: 0.62rem;
+    color: var(--muted);
+    font-family: 'Noto Sans JP', sans-serif;
+    display: block;
+    margin-top: 1px;
+  }
+
+  .ex-pt {
+    font-size: 0.62rem;
+    color: var(--red-dark);
+    font-family: 'Cormorant Garamond', serif;
+    font-style: italic;
+    display: block;
+    margin-top: 1px;
+  }
+
+  /* Navigation */
+  .nav {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 1rem;
+    margin-top: 0.5rem;
+  }
+
+  .nav-btn {
+    background: none;
+    border: 1px solid rgba(26,18,9,0.2);
+    border-radius: 3px;
+    width: 44px; height: 44px;
+    font-size: 1.1rem;
+    color: var(--muted);
+    cursor: pointer;
+    transition: all 0.2s;
+    display: flex; align-items: center; justify-content: center;
+    font-family: serif;
+  }
+
+  .nav-btn:hover:not(:disabled) { border-color: var(--red); color: var(--red); }
+  .nav-btn:disabled { opacity: 0.3; cursor: not-allowed; }
+
+  .flip-btn {
+    background: var(--ink);
+    color: var(--paper);
+    border: none;
+    border-radius: 3px;
+    padding: 0 1.6rem;
+    height: 44px;
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 0.9rem;
+    letter-spacing: 0.1em;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .flip-btn:hover { background: var(--red); }
+
+  /* Known/Unknown buttons */
+  .result-btns {
+    display: flex;
+    justify-content: center;
+    gap: 0.8rem;
+    margin-top: 1rem;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.3s;
+  }
+
+  .result-btns.visible { opacity: 1; pointer-events: all; }
+
+  .btn-known, .btn-unknown {
+    border: none;
+    border-radius: 3px;
+    padding: 0.4rem 1.4rem;
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 0.9rem;
+    letter-spacing: 0.06em;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .btn-known   { background: rgba(34,139,34,0.1); color: #1a6b1a; border: 1px solid rgba(34,139,34,0.3); }
+  .btn-unknown { background: rgba(192,57,43,0.08); color: var(--red-dark); border: 1px solid rgba(192,57,43,0.25); }
+
+  .btn-known:hover   { background: rgba(34,139,34,0.2); }
+  .btn-unknown:hover { background: rgba(192,57,43,0.16); }
+
+  /* Stats */
+  .stats {
+    display: flex;
+    justify-content: center;
+    gap: 2rem;
+    margin-top: 2rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--aged);
+  }
+
+  .stat { text-align: center; }
+  .stat-num {
+    font-family: 'Noto Serif JP', serif;
+    font-size: 1.8rem;
+    font-weight: 700;
+    color: var(--ink);
+    display: block;
+    line-height: 1;
+  }
+  .stat-label {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 0.75rem;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    margin-top: 3px;
+    display: block;
+  }
+  .stat-num.green { color: #1a6b1a; }
+  .stat-num.red   { color: var(--red); }
+
+  /* Shuffle btn */
+  .tools {
+    display: flex;
+    justify-content: center;
+    gap: 0.7rem;
+    margin-top: 1rem;
+  }
+  .tool-btn {
+    background: none;
+    border: 1px solid rgba(26,18,9,0.15);
+    border-radius: 3px;
+    padding: 0.3rem 0.9rem;
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 0.82rem;
+    letter-spacing: 0.08em;
+    color: var(--muted);
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .tool-btn:hover { border-color: var(--ink); color: var(--ink); }
+
+  /* Level intro */
+  .level-info {
+    text-align: center;
+    padding: 0.8rem 0 0.2rem;
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 0.9rem;
+    font-style: italic;
+    color: var(--muted);
+  }
+
+  /* Animations */
+  @keyframes cardIn {
+    from { opacity: 0; transform: translateY(12px) scale(0.97); }
+    to   { opacity: 1; transform: translateY(0) scale(1); }
+  }
+  .card-area { animation: cardIn 0.4s ease both; }
+
+  /* Mobile */
+  @media (max-width: 500px) {
+    .hanko { display: none; }
+    .card-area { height: 300px; }
+    .levels { gap: 2px; }
+    .level-btn { padding: 0.45rem 0.7rem; font-size: 0.85rem; }
+    .stats { gap: 1rem; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <span class="hanko">漢字<br>練習</span>
+  <span class="header-jp">漢字フラッシュカード</span>
+  <span class="header-sub">Estudo de Kanji por Nível JLPT</span>
+</header>
+
+<div class="levels" id="levelTabs"></div>
+
+<main>
+  <div class="level-info" id="levelInfo"></div>
+
+  <div class="progress-wrap">
+    <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+    <div class="progress-text" id="progressText"></div>
+  </div>
+
+  <div class="card-area" id="cardArea" onclick="flipCard()">
+    <div class="card-inner" id="cardInner">
+      <div class="card-face card-front" id="cardFront"></div>
+      <div class="card-face card-back"  id="cardBack"></div>
+    </div>
+  </div>
+
+  <div class="nav">
+    <button class="nav-btn" id="prevBtn" onclick="navigate(-1)" title="Anterior">◀</button>
+    <button class="flip-btn" onclick="flipCard()">Virar</button>
+    <button class="nav-btn" id="nextBtn" onclick="navigate(1)"  title="Próximo">▶</button>
+  </div>
+
+  <div class="result-btns" id="resultBtns">
+    <button class="btn-known"   onclick="markCard(true)">✓ Sei</button>
+    <button class="btn-unknown" onclick="markCard(false)">✗ Não sei</button>
+  </div>
+
+  <div class="tools">
+    <button class="tool-btn" onclick="shuffleDeck()">⇄ Embaralhar</button>
+    <button class="tool-btn" onclick="resetDeck()">↺ Reiniciar</button>
+    <button class="tool-btn" onclick="filterUnknown()">⚑ Só difíceis</button>
+  </div>
+
+  <div class="stats">
+    <div class="stat"><span class="stat-num" id="statTotal">—</span><span class="stat-label">Total</span></div>
+    <div class="stat"><span class="stat-num green" id="statKnown">0</span><span class="stat-label">Sei</span></div>
+    <div class="stat"><span class="stat-num red"   id="statUnknown">0</span><span class="stat-label">Não sei</span></div>
+  </div>
+</main>
+
+<script>
+/* ===================== KANJI DATA ===================== */
+const kanjiData = {
+  N5: {
+    label: "N5",
+    description: "Nível básico — ~80 kanjis fundamentais",
+    cards: [
+      { kanji:"一", on:"イチ・イツ", kun:"ひと", meaning:"Um", strokes:1, examples:[{jp:"一つ",read:"ひとつ",pt:"um (contador)"},{jp:"一日",read:"いちにち",pt:"um dia"},{jp:"一番",read:"いちばん",pt:"o melhor / número 1"}] },
+      { kanji:"二", on:"ニ", kun:"ふた", meaning:"Dois", strokes:2, examples:[{jp:"二つ",read:"ふたつ",pt:"dois"},{jp:"二月",read:"にがつ",pt:"fevereiro"},{jp:"二人",read:"ふたり",pt:"duas pessoas"}] },
+      { kanji:"三", on:"サン", kun:"み・みっ", meaning:"Três", strokes:3, examples:[{jp:"三つ",read:"みっつ",pt:"três"},{jp:"三月",read:"さんがつ",pt:"março"},{jp:"三角",read:"さんかく",pt:"triângulo"}] },
+      { kanji:"四", on:"シ", kun:"よ・よん・よっ", meaning:"Quatro", strokes:5, examples:[{jp:"四つ",read:"よっつ",pt:"quatro"},{jp:"四月",read:"しがつ",pt:"abril"},{jp:"四角",read:"しかく",pt:"quadrado"}] },
+      { kanji:"五", on:"ゴ", kun:"いつ", meaning:"Cinco", strokes:4, examples:[{jp:"五つ",read:"いつつ",pt:"cinco"},{jp:"五月",read:"ごがつ",pt:"maio"},{jp:"五十",read:"ごじゅう",pt:"cinquenta"}] },
+      { kanji:"六", on:"ロク", kun:"む・むっ", meaning:"Seis", strokes:4, examples:[{jp:"六つ",read:"むっつ",pt:"seis"},{jp:"六月",read:"ろくがつ",pt:"junho"},{jp:"六十",read:"ろくじゅう",pt:"sessenta"}] },
+      { kanji:"七", on:"シチ", kun:"なな・なの", meaning:"Sete", strokes:2, examples:[{jp:"七つ",read:"ななつ",pt:"sete"},{jp:"七月",read:"しちがつ",pt:"julho"},{jp:"七夕",read:"たなばた",pt:"Festival Tanabata"}] },
+      { kanji:"八", on:"ハチ", kun:"や・やっ", meaning:"Oito", strokes:2, examples:[{jp:"八つ",read:"やっつ",pt:"oito"},{jp:"八月",read:"はちがつ",pt:"agosto"},{jp:"八百屋",read:"やおや",pt:"verdureiro"}] },
+      { kanji:"九", on:"キュウ・ク", kun:"ここの", meaning:"Nove", strokes:2, examples:[{jp:"九つ",read:"ここのつ",pt:"nove"},{jp:"九月",read:"くがつ",pt:"setembro"},{jp:"九十",read:"きゅうじゅう",pt:"noventa"}] },
+      { kanji:"十", on:"ジュウ", kun:"とお", meaning:"Dez", strokes:2, examples:[{jp:"十",read:"じゅう",pt:"dez"},{jp:"十月",read:"じゅうがつ",pt:"outubro"},{jp:"二十歳",read:"はたち",pt:"20 anos"}] },
+      { kanji:"百", on:"ヒャク", kun:"—", meaning:"Cem", strokes:6, examples:[{jp:"百",read:"ひゃく",pt:"cem"},{jp:"百円",read:"ひゃくえん",pt:"100 ienes"},{jp:"三百",read:"さんびゃく",pt:"trezentos"}] },
+      { kanji:"千", on:"セン", kun:"ち", meaning:"Mil", strokes:3, examples:[{jp:"千円",read:"せんえん",pt:"1000 ienes"},{jp:"千葉",read:"ちば",pt:"Chiba"},{jp:"八千",read:"はっせん",pt:"oito mil"}] },
+      { kanji:"万", on:"マン・バン", kun:"—", meaning:"Dez mil", strokes:3, examples:[{jp:"一万",read:"いちまん",pt:"dez mil"},{jp:"万年筆",read:"まんねんひつ",pt:"caneta-tinteiro"},{jp:"万国",read:"ばんこく",pt:"todas as nações"}] },
+      { kanji:"円", on:"エン", kun:"まる", meaning:"Iene / círculo", strokes:4, examples:[{jp:"百円",read:"ひゃくえん",pt:"100 ienes"},{jp:"円い",read:"まるい",pt:"redondo"},{jp:"円形",read:"えんけい",pt:"forma circular"}] },
+      { kanji:"年", on:"ネン", kun:"とし", meaning:"Ano", strokes:6, examples:[{jp:"今年",read:"ことし",pt:"este ano"},{jp:"来年",read:"らいねん",pt:"ano que vem"},{jp:"去年",read:"きょねん",pt:"ano passado"}] },
+      { kanji:"月", on:"ゲツ・ガツ", kun:"つき", meaning:"Mês / Lua", strokes:4, examples:[{jp:"今月",read:"こんげつ",pt:"este mês"},{jp:"月曜日",read:"げつようび",pt:"segunda-feira"},{jp:"月",read:"つき",pt:"lua"}] },
+      { kanji:"日", on:"ニチ・ジツ", kun:"ひ・か", meaning:"Dia / Sol", strokes:4, examples:[{jp:"今日",read:"きょう",pt:"hoje"},{jp:"日本",read:"にほん",pt:"Japão"},{jp:"日曜日",read:"にちようび",pt:"domingo"}] },
+      { kanji:"時", on:"ジ", kun:"とき", meaning:"Hora / tempo", strokes:10, examples:[{jp:"時間",read:"じかん",pt:"tempo / hora"},{jp:"何時",read:"なんじ",pt:"que horas?"},{jp:"時々",read:"ときどき",pt:"às vezes"}] },
+      { kanji:"分", on:"フン・ブン", kun:"わかる", meaning:"Minuto / entender", strokes:4, examples:[{jp:"三分",read:"さんぷん",pt:"três minutos"},{jp:"自分",read:"じぶん",pt:"eu mesmo"},{jp:"分かる",read:"わかる",pt:"entender"}] },
+      { kanji:"人", on:"ジン・ニン", kun:"ひと", meaning:"Pessoa", strokes:2, examples:[{jp:"日本人",read:"にほんじん",pt:"japonês"},{jp:"人々",read:"ひとびと",pt:"pessoas"},{jp:"一人",read:"ひとり",pt:"sozinho"}] },
+      { kanji:"口", on:"コウ・ク", kun:"くち", meaning:"Boca", strokes:3, examples:[{jp:"口",read:"くち",pt:"boca"},{jp:"人口",read:"じんこう",pt:"população"},{jp:"出口",read:"でぐち",pt:"saída"}] },
+      { kanji:"手", on:"シュ", kun:"て", meaning:"Mão", strokes:4, examples:[{jp:"手",read:"て",pt:"mão"},{jp:"上手",read:"じょうず",pt:"habilidoso"},{jp:"手紙",read:"てがみ",pt:"carta"}] },
+      { kanji:"目", on:"モク・ボク", kun:"め", meaning:"Olho", strokes:5, examples:[{jp:"目",read:"め",pt:"olho"},{jp:"目標",read:"もくひょう",pt:"objetivo"},{jp:"注目",read:"ちゅうもく",pt:"atenção"}] },
+      { kanji:"耳", on:"ジ", kun:"みみ", meaning:"Ouvido", strokes:6, examples:[{jp:"耳",read:"みみ",pt:"ouvido"},{jp:"耳鼻科",read:"じびか",pt:"otorrinolaringologia"},{jp:"耳鳴り",read:"みみなり",pt:"zumbido no ouvido"}] },
+      { kanji:"足", on:"ソク", kun:"あし・た", meaning:"Pé / suficiente", strokes:7, examples:[{jp:"足",read:"あし",pt:"pé / perna"},{jp:"不足",read:"ふそく",pt:"falta / insuficiência"},{jp:"足りる",read:"たりる",pt:"ser suficiente"}] },
+      { kanji:"子", on:"シ・ス", kun:"こ", meaning:"Criança / filho", strokes:3, examples:[{jp:"子供",read:"こども",pt:"criança"},{jp:"女子",read:"じょし",pt:"menina"},{jp:"親子",read:"おやこ",pt:"pai e filho"}] },
+      { kanji:"女", on:"ジョ・ニョ", kun:"おんな", meaning:"Mulher", strokes:3, examples:[{jp:"女",read:"おんな",pt:"mulher"},{jp:"女性",read:"じょせい",pt:"feminino"},{jp:"彼女",read:"かのじょ",pt:"ela / namorada"}] },
+      { kanji:"男", on:"ダン・ナン", kun:"おとこ", meaning:"Homem", strokes:7, examples:[{jp:"男",read:"おとこ",pt:"homem"},{jp:"男性",read:"だんせい",pt:"masculino"},{jp:"長男",read:"ちょうなん",pt:"filho mais velho"}] },
+      { kanji:"山", on:"サン", kun:"やま", meaning:"Montanha", strokes:3, examples:[{jp:"山",read:"やま",pt:"montanha"},{jp:"富士山",read:"ふじさん",pt:"Monte Fuji"},{jp:"登山",read:"とざん",pt:"alpinismo"}] },
+      { kanji:"川", on:"セン", kun:"かわ", meaning:"Rio", strokes:3, examples:[{jp:"川",read:"かわ",pt:"rio"},{jp:"小川",read:"おがわ",pt:"riacho"},{jp:"川上",read:"かわかみ",pt:"rio acima"}] },
+      { kanji:"田", on:"デン", kun:"た", meaning:"Campo de arroz", strokes:5, examples:[{jp:"田んぼ",read:"たんぼ",pt:"arrozal"},{jp:"田舎",read:"いなか",pt:"campo / interior"},{jp:"水田",read:"すいでん",pt:"campo irrigado"}] },
+      { kanji:"花", on:"カ", kun:"はな", meaning:"Flor", strokes:7, examples:[{jp:"花",read:"はな",pt:"flor"},{jp:"花火",read:"はなび",pt:"fogos de artifício"},{jp:"花見",read:"はなみ",pt:"ver cerejeiras"}] },
+      { kanji:"空", on:"クウ", kun:"そら・から", meaning:"Céu / vazio", strokes:8, examples:[{jp:"空",read:"そら",pt:"céu"},{jp:"空港",read:"くうこう",pt:"aeroporto"},{jp:"空気",read:"くうき",pt:"ar"}] },
+      { kanji:"海", on:"カイ", kun:"うみ", meaning:"Mar", strokes:9, examples:[{jp:"海",read:"うみ",pt:"mar"},{jp:"海外",read:"かいがい",pt:"exterior (país)"},{jp:"日本海",read:"にほんかい",pt:"Mar do Japão"}] },
+      { kanji:"上", on:"ジョウ", kun:"うえ・あがる", meaning:"Acima / subir", strokes:3, examples:[{jp:"上",read:"うえ",pt:"acima / cima"},{jp:"上手",read:"じょうず",pt:"habilidoso"},{jp:"上がる",read:"あがる",pt:"subir"}] },
+      { kanji:"下", on:"カ・ゲ", kun:"した・さがる", meaning:"Abaixo / descer", strokes:3, examples:[{jp:"下",read:"した",pt:"abaixo / baixo"},{jp:"地下",read:"ちか",pt:"subsolo"},{jp:"下がる",read:"さがる",pt:"descer"}] },
+      { kanji:"大", on:"ダイ・タイ", kun:"おおきい", meaning:"Grande", strokes:3, examples:[{jp:"大きい",read:"おおきい",pt:"grande"},{jp:"大学",read:"だいがく",pt:"universidade"},{jp:"大丈夫",read:"だいじょうぶ",pt:"tudo bem"}] },
+      { kanji:"小", on:"ショウ", kun:"ちいさい・こ", meaning:"Pequeno", strokes:3, examples:[{jp:"小さい",read:"ちいさい",pt:"pequeno"},{jp:"小学校",read:"しょうがっこう",pt:"escola primária"},{jp:"小説",read:"しょうせつ",pt:"romance (livro)"}] },
+      { kanji:"中", on:"チュウ", kun:"なか", meaning:"Dentro / centro", strokes:4, examples:[{jp:"中",read:"なか",pt:"dentro / meio"},{jp:"中学校",read:"ちゅうがっこう",pt:"ensino médio (JPN)"},{jp:"世界中",read:"せかいじゅう",pt:"o mundo inteiro"}] },
+      { kanji:"本", on:"ホン", kun:"もと", meaning:"Livro / origem", strokes:5, examples:[{jp:"本",read:"ほん",pt:"livro"},{jp:"日本",read:"にほん",pt:"Japão"},{jp:"本当",read:"ほんとう",pt:"verdade / de verdade"}] },
+      { kanji:"国", on:"コク", kun:"くに", meaning:"País", strokes:8, examples:[{jp:"国",read:"くに",pt:"país"},{jp:"外国",read:"がいこく",pt:"país estrangeiro"},{jp:"全国",read:"ぜんこく",pt:"todo o país"}] },
+      { kanji:"語", on:"ゴ", kun:"かたる", meaning:"Idioma / falar", strokes:14, examples:[{jp:"日本語",read:"にほんご",pt:"japonês (idioma)"},{jp:"英語",read:"えいご",pt:"inglês"},{jp:"物語",read:"ものがたり",pt:"história / conto"}] },
+      { kanji:"話", on:"ワ", kun:"はなす", meaning:"Conversa / falar", strokes:13, examples:[{jp:"話す",read:"はなす",pt:"falar"},{jp:"電話",read:"でんわ",pt:"telefone"},{jp:"会話",read:"かいわ",pt:"conversa"}] },
+      { kanji:"読", on:"ドク", kun:"よむ", meaning:"Ler", strokes:14, examples:[{jp:"読む",read:"よむ",pt:"ler"},{jp:"読書",read:"どくしょ",pt:"leitura"},{jp:"音読",read:"おんどく",pt:"leitura em voz alta"}] },
+      { kanji:"書", on:"ショ", kun:"かく", meaning:"Escrever", strokes:10, examples:[{jp:"書く",read:"かく",pt:"escrever"},{jp:"辞書",read:"じしょ",pt:"dicionário"},{jp:"教科書",read:"きょうかしょ",pt:"livro didático"}] },
+      { kanji:"見", on:"ケン", kun:"みる", meaning:"Ver / olhar", strokes:7, examples:[{jp:"見る",read:"みる",pt:"ver"},{jp:"意見",read:"いけん",pt:"opinião"},{jp:"見物",read:"けんぶつ",pt:"turismo / visita"}] },
+      { kanji:"聞", on:"ブン・モン", kun:"きく", meaning:"Ouvir / perguntar", strokes:14, examples:[{jp:"聞く",read:"きく",pt:"ouvir / perguntar"},{jp:"新聞",read:"しんぶん",pt:"jornal"},{jp:"見聞",read:"けんぶん",pt:"experiência"}] },
+      { kanji:"言", on:"ゲン・ゴン", kun:"いう", meaning:"Dizer / palavra", strokes:7, examples:[{jp:"言う",read:"いう",pt:"dizer"},{jp:"言葉",read:"ことば",pt:"palavra / idioma"},{jp:"名言",read:"めいげん",pt:"citação famosa"}] },
+      { kanji:"行", on:"コウ・ギョウ", kun:"いく・おこなう", meaning:"Ir / realizar", strokes:6, examples:[{jp:"行く",read:"いく",pt:"ir"},{jp:"旅行",read:"りょこう",pt:"viagem"},{jp:"銀行",read:"ぎんこう",pt:"banco"}] },
+      { kanji:"来", on:"ライ", kun:"くる", meaning:"Vir", strokes:7, examples:[{jp:"来る",read:"くる",pt:"vir"},{jp:"来年",read:"らいねん",pt:"ano que vem"},{jp:"来週",read:"らいしゅう",pt:"semana que vem"}] },
+      { kanji:"食", on:"ショク", kun:"たべる", meaning:"Comer / comida", strokes:9, examples:[{jp:"食べる",read:"たべる",pt:"comer"},{jp:"食事",read:"しょくじ",pt:"refeição"},{jp:"食堂",read:"しょくどう",pt:"refeitório"}] },
+      { kanji:"飲", on:"イン", kun:"のむ", meaning:"Beber", strokes:12, examples:[{jp:"飲む",read:"のむ",pt:"beber"},{jp:"飲み物",read:"のみもの",pt:"bebida"},{jp:"飲食",read:"いんしょく",pt:"alimentação"}] },
+      { kanji:"休", on:"キュウ", kun:"やすむ", meaning:"Descansar / folga", strokes:6, examples:[{jp:"休む",read:"やすむ",pt:"descansar"},{jp:"休日",read:"きゅうじつ",pt:"feriado"},{jp:"休憩",read:"きゅうけい",pt:"intervalo / pausa"}] },
+      { kanji:"学", on:"ガク", kun:"まなぶ", meaning:"Estudar / escola", strokes:8, examples:[{jp:"学ぶ",read:"まなぶ",pt:"aprender"},{jp:"大学",read:"だいがく",pt:"universidade"},{jp:"学生",read:"がくせい",pt:"estudante"}] },
+      { kanji:"校", on:"コウ", kun:"—", meaning:"Escola", strokes:10, examples:[{jp:"学校",read:"がっこう",pt:"escola"},{jp:"高校",read:"こうこう",pt:"ensino médio"},{jp:"校長",read:"こうちょう",pt:"diretor(a)"}] },
+      { kanji:"先", on:"セン", kun:"さき", meaning:"Anterior / dianteiro", strokes:6, examples:[{jp:"先生",read:"せんせい",pt:"professor(a)"},{jp:"先週",read:"せんしゅう",pt:"semana passada"},{jp:"先に",read:"さきに",pt:"primeiro / antes"}] },
+      { kanji:"生", on:"セイ・ショウ", kun:"いきる", meaning:"Vida / nascer", strokes:5, examples:[{jp:"生きる",read:"いきる",pt:"viver"},{jp:"先生",read:"せんせい",pt:"professor(a)"},{jp:"誕生日",read:"たんじょうび",pt:"aniversário"}] },
+      { kanji:"友", on:"ユウ", kun:"とも", meaning:"Amigo", strokes:4, examples:[{jp:"友達",read:"ともだち",pt:"amigo(a)"},{jp:"友人",read:"ゆうじん",pt:"amigo(a) (formal)"},{jp:"親友",read:"しんゆう",pt:"melhor amigo(a)"}] },
+      { kanji:"名", on:"メイ・ミョウ", kun:"な", meaning:"Nome / famoso", strokes:6, examples:[{jp:"名前",read:"なまえ",pt:"nome"},{jp:"有名",read:"ゆうめい",pt:"famoso"},{jp:"名刺",read:"めいし",pt:"cartão de visita"}] },
+      { kanji:"右", on:"ウ・ユウ", kun:"みぎ", meaning:"Direita", strokes:5, examples:[{jp:"右",read:"みぎ",pt:"direita"},{jp:"右手",read:"みぎて",pt:"mão direita"},{jp:"左右",read:"さゆう",pt:"esquerda e direita"}] },
+      { kanji:"左", on:"サ", kun:"ひだり", meaning:"Esquerda", strokes:5, examples:[{jp:"左",read:"ひだり",pt:"esquerda"},{jp:"左手",read:"ひだりて",pt:"mão esquerda"},{jp:"左折",read:"させつ",pt:"virar à esquerda"}] },
+      { kanji:"東", on:"トウ", kun:"ひがし", meaning:"Leste", strokes:8, examples:[{jp:"東",read:"ひがし",pt:"leste"},{jp:"東京",read:"とうきょう",pt:"Tóquio"},{jp:"東南アジア",read:"とうなんあじあ",pt:"Sudeste Asiático"}] },
+      { kanji:"西", on:"セイ・サイ", kun:"にし", meaning:"Oeste", strokes:6, examples:[{jp:"西",read:"にし",pt:"oeste"},{jp:"西洋",read:"せいよう",pt:"ocidente"},{jp:"関西",read:"かんさい",pt:"região de Kansai"}] },
+      { kanji:"南", on:"ナン・ナ", kun:"みなみ", meaning:"Sul", strokes:9, examples:[{jp:"南",read:"みなみ",pt:"sul"},{jp:"南米",read:"なんべい",pt:"América do Sul"},{jp:"南極",read:"なんきょく",pt:"Antártica"}] },
+      { kanji:"北", on:"ホク", kun:"きた", meaning:"Norte", strokes:5, examples:[{jp:"北",read:"きた",pt:"norte"},{jp:"北海道",read:"ほっかいどう",pt:"Hokkaido"},{jp:"北極",read:"ほっきょく",pt:"Ártico"}] },
+      { kanji:"父", on:"フ", kun:"ちち", meaning:"Pai", strokes:4, examples:[{jp:"父",read:"ちち",pt:"meu pai"},{jp:"お父さん",read:"おとうさん",pt:"pai (respeitoso)"},{jp:"父親",read:"ちちおや",pt:"pai"}] },
+      { kanji:"母", on:"ボ", kun:"はは", meaning:"Mãe", strokes:5, examples:[{jp:"母",read:"はは",pt:"minha mãe"},{jp:"お母さん",read:"おかあさん",pt:"mãe (respeitoso)"},{jp:"母国",read:"ぼこく",pt:"pátria"}] },
+      { kanji:"水", on:"スイ", kun:"みず", meaning:"Água", strokes:4, examples:[{jp:"水",read:"みず",pt:"água"},{jp:"水曜日",read:"すいようび",pt:"quarta-feira"},{jp:"水泳",read:"すいえい",pt:"natação"}] },
+      { kanji:"火", on:"カ", kun:"ひ", meaning:"Fogo", strokes:4, examples:[{jp:"火",read:"ひ",pt:"fogo"},{jp:"火曜日",read:"かようび",pt:"terça-feira"},{jp:"花火",read:"はなび",pt:"fogos de artifício"}] },
+      { kanji:"木", on:"モク・ボク", kun:"き", meaning:"Árvore / madeira", strokes:4, examples:[{jp:"木",read:"き",pt:"árvore"},{jp:"木曜日",read:"もくようび",pt:"quinta-feira"},{jp:"木材",read:"もくざい",pt:"madeira (material)"}] },
+      { kanji:"金", on:"キン・コン", kun:"かね・かな", meaning:"Ouro / dinheiro", strokes:8, examples:[{jp:"お金",read:"おかね",pt:"dinheiro"},{jp:"金曜日",read:"きんようび",pt:"sexta-feira"},{jp:"金色",read:"きんいろ",pt:"dourado"}] },
+      { kanji:"土", on:"ド・ト", kun:"つち", meaning:"Terra / solo", strokes:3, examples:[{jp:"土",read:"つち",pt:"terra / solo"},{jp:"土曜日",read:"どようび",pt:"sábado"},{jp:"土地",read:"とち",pt:"terreno / terra"}] },
+      { kanji:"白", on:"ハク・ビャク", kun:"しろ", meaning:"Branco", strokes:5, examples:[{jp:"白い",read:"しろい",pt:"branco"},{jp:"白紙",read:"はくし",pt:"papel em branco"},{jp:"告白",read:"こくはく",pt:"confissão"}] },
+      { kanji:"赤", on:"セキ・シャク", kun:"あか", meaning:"Vermelho", strokes:7, examples:[{jp:"赤い",read:"あかい",pt:"vermelho"},{jp:"赤ちゃん",read:"あかちゃん",pt:"bebê"},{jp:"赤字",read:"あかじ",pt:"déficit / prejuízo"}] },
+      { kanji:"青", on:"セイ・ショウ", kun:"あお", meaning:"Azul / verde", strokes:8, examples:[{jp:"青い",read:"あおい",pt:"azul"},{jp:"青空",read:"あおぞら",pt:"céu azul"},{jp:"青春",read:"せいしゅん",pt:"juventude"}] },
+    ]
+  },
+
+  N4: {
+    label: "N4",
+    description: "Nível elementar — ~170 kanjis",
+    cards: [
+      { kanji:"牛", on:"ギュウ", kun:"うし", meaning:"Vaca / boi", strokes:4, examples:[{jp:"牛",read:"うし",pt:"vaca/boi"},{jp:"牛肉",read:"ぎゅうにく",pt:"carne bovina"},{jp:"牛乳",read:"ぎゅうにゅう",pt:"leite"}] },
+      { kanji:"馬", on:"バ", kun:"うま", meaning:"Cavalo", strokes:10, examples:[{jp:"馬",read:"うま",pt:"cavalo"},{jp:"競馬",read:"けいば",pt:"corrida de cavalos"},{jp:"乗馬",read:"じょうば",pt:"equitação"}] },
+      { kanji:"鳥", on:"チョウ", kun:"とり", meaning:"Pássaro", strokes:11, examples:[{jp:"鳥",read:"とり",pt:"pássaro"},{jp:"小鳥",read:"ことり",pt:"passarinho"},{jp:"渡り鳥",read:"わたりどり",pt:"ave migratória"}] },
+      { kanji:"魚", on:"ギョ", kun:"さかな・うお", meaning:"Peixe", strokes:11, examples:[{jp:"魚",read:"さかな",pt:"peixe"},{jp:"金魚",read:"きんぎょ",pt:"peixe dourado"},{jp:"魚市場",read:"うおいちば",pt:"mercado de peixe"}] },
+      { kanji:"犬", on:"ケン", kun:"いぬ", meaning:"Cão", strokes:4, examples:[{jp:"犬",read:"いぬ",pt:"cachorro"},{jp:"愛犬",read:"あいけん",pt:"cachorro de estimação"},{jp:"野犬",read:"やけん",pt:"cão selvagem"}] },
+      { kanji:"猫", on:"ビョウ", kun:"ねこ", meaning:"Gato", strokes:11, examples:[{jp:"猫",read:"ねこ",pt:"gato"},{jp:"猫背",read:"ねこぜ",pt:"corcunda / costas curvadas"},{jp:"野猫",read:"のらねこ",pt:"gato de rua"}] },
+      { kanji:"肉", on:"ニク", kun:"—", meaning:"Carne", strokes:6, examples:[{jp:"肉",read:"にく",pt:"carne"},{jp:"牛肉",read:"ぎゅうにく",pt:"carne bovina"},{jp:"肉体",read:"にくたい",pt:"corpo físico"}] },
+      { kanji:"茶", on:"チャ・サ", kun:"—", meaning:"Chá", strokes:9, examples:[{jp:"お茶",read:"おちゃ",pt:"chá"},{jp:"緑茶",read:"りょくちゃ",pt:"chá verde"},{jp:"喫茶店",read:"きっさてん",pt:"cafeteria"}] },
+      { kanji:"飯", on:"ハン", kun:"めし", meaning:"Arroz / refeição", strokes:12, examples:[{jp:"ご飯",read:"ごはん",pt:"arroz / refeição"},{jp:"朝飯",read:"あさめし",pt:"café da manhã"},{jp:"昼飯",read:"ひるめし",pt:"almoço"}] },
+      { kanji:"米", on:"ベイ・マイ", kun:"こめ", meaning:"Arroz (grão)", strokes:6, examples:[{jp:"米",read:"こめ",pt:"arroz (grão)"},{jp:"米国",read:"べいこく",pt:"EUA"},{jp:"白米",read:"はくまい",pt:"arroz branco"}] },
+      { kanji:"電", on:"デン", kun:"—", meaning:"Eletricidade", strokes:13, examples:[{jp:"電車",read:"でんしゃ",pt:"trem elétrico"},{jp:"電話",read:"でんわ",pt:"telefone"},{jp:"電気",read:"でんき",pt:"eletricidade / luz"}] },
+      { kanji:"車", on:"シャ", kun:"くるま", meaning:"Carro / veículo", strokes:7, examples:[{jp:"車",read:"くるま",pt:"carro"},{jp:"電車",read:"でんしゃ",pt:"trem"},{jp:"自動車",read:"じどうしゃ",pt:"automóvel"}] },
+      { kanji:"駅", on:"エキ", kun:"—", meaning:"Estação (trem)", strokes:14, examples:[{jp:"駅",read:"えき",pt:"estação"},{jp:"終点駅",read:"しゅうてんえき",pt:"estação final"},{jp:"駅員",read:"えきいん",pt:"funcionário da estação"}] },
+      { kanji:"道", on:"ドウ・トウ", kun:"みち", meaning:"Caminho / via", strokes:12, examples:[{jp:"道",read:"みち",pt:"caminho / rua"},{jp:"道路",read:"どうろ",pt:"estrada"},{jp:"柔道",read:"じゅうどう",pt:"judô"}] },
+      { kanji:"店", on:"テン", kun:"みせ", meaning:"Loja", strokes:8, examples:[{jp:"店",read:"みせ",pt:"loja"},{jp:"本屋",read:"ほんや",pt:"livraria"},{jp:"店員",read:"てんいん",pt:"atendente"}] },
+      { kanji:"町", on:"チョウ", kun:"まち", meaning:"Cidade / bairro", strokes:7, examples:[{jp:"町",read:"まち",pt:"cidade / bairro"},{jp:"下町",read:"したまち",pt:"bairro antigo"},{jp:"町長",read:"ちょうちょう",pt:"prefeito de vilarejo"}] },
+      { kanji:"市", on:"シ", kun:"いち", meaning:"Cidade / mercado", strokes:5, examples:[{jp:"市",read:"し",pt:"cidade (sufixo)"},{jp:"市場",read:"いちば",pt:"mercado"},{jp:"東京市",read:"とうきょうし",pt:"cidade de Tóquio"}] },
+      { kanji:"体", on:"タイ・テイ", kun:"からだ", meaning:"Corpo", strokes:7, examples:[{jp:"体",read:"からだ",pt:"corpo"},{jp:"体育",read:"たいいく",pt:"educação física"},{jp:"体温",read:"たいおん",pt:"temperatura corporal"}] },
+      { kanji:"頭", on:"トウ・ズ", kun:"あたま", meaning:"Cabeça", strokes:16, examples:[{jp:"頭",read:"あたま",pt:"cabeça"},{jp:"頭痛",read:"ずつう",pt:"dor de cabeça"},{jp:"先頭",read:"せんとう",pt:"frente / líder"}] },
+      { kanji:"顔", on:"ガン", kun:"かお", meaning:"Rosto", strokes:18, examples:[{jp:"顔",read:"かお",pt:"rosto"},{jp:"顔色",read:"かおいろ",pt:"expressão / cor do rosto"},{jp:"笑顔",read:"えがお",pt:"sorriso"}] },
+      { kanji:"心", on:"シン", kun:"こころ", meaning:"Coração / mente", strokes:4, examples:[{jp:"心",read:"こころ",pt:"coração / mente"},{jp:"安心",read:"あんしん",pt:"tranquilidade"},{jp:"心配",read:"しんぱい",pt:"preocupação"}] },
+      { kanji:"病", on:"ビョウ・ヘイ", kun:"やむ", meaning:"Doença", strokes:10, examples:[{jp:"病気",read:"びょうき",pt:"doença"},{jp:"病院",read:"びょういん",pt:"hospital"},{jp:"病人",read:"びょうにん",pt:"doente"}] },
+      { kanji:"薬", on:"ヤク", kun:"くすり", meaning:"Remédio", strokes:16, examples:[{jp:"薬",read:"くすり",pt:"remédio"},{jp:"薬局",read:"やっきょく",pt:"farmácia"},{jp:"薬指",read:"くすりゆび",pt:"dedo anelar"}] },
+      { kanji:"医", on:"イ", kun:"—", meaning:"Medicina / médico", strokes:7, examples:[{jp:"医者",read:"いしゃ",pt:"médico"},{jp:"医学",read:"いがく",pt:"medicina"},{jp:"医院",read:"いいん",pt:"clínica"}] },
+      { kanji:"空", on:"クウ", kun:"そら・から", meaning:"Céu / vazio", strokes:8, examples:[{jp:"空港",read:"くうこう",pt:"aeroporto"},{jp:"空気",read:"くうき",pt:"ar"},{jp:"空っぽ",read:"からっぽ",pt:"vazio"}] },
+      { kanji:"海", on:"カイ", kun:"うみ", meaning:"Mar", strokes:9, examples:[{jp:"海",read:"うみ",pt:"mar"},{jp:"海外",read:"かいがい",pt:"exterior"},{jp:"海水浴",read:"かいすいよく",pt:"banho de mar"}] },
+      { kanji:"地", on:"チ・ジ", kun:"—", meaning:"Terra / local", strokes:6, examples:[{jp:"地下",read:"ちか",pt:"subsolo"},{jp:"地図",read:"ちず",pt:"mapa"},{jp:"土地",read:"とち",pt:"terreno"}] },
+      { kanji:"風", on:"フウ・フ", kun:"かぜ", meaning:"Vento", strokes:9, examples:[{jp:"風",read:"かぜ",pt:"vento"},{jp:"台風",read:"たいふう",pt:"tufão"},{jp:"風邪",read:"かぜ",pt:"resfriado"}] },
+      { kanji:"音", on:"オン・イン", kun:"おと・ね", meaning:"Som", strokes:9, examples:[{jp:"音楽",read:"おんがく",pt:"música"},{jp:"音",read:"おと",pt:"som"},{jp:"発音",read:"はつおん",pt:"pronúncia"}] },
+      { kanji:"楽", on:"ガク・ラク", kun:"たのしい", meaning:"Música / prazer / fácil", strokes:13, examples:[{jp:"音楽",read:"おんがく",pt:"música"},{jp:"楽しい",read:"たのしい",pt:"divertido"},{jp:"気楽",read:"きらく",pt:"despreocupado"}] },
+      { kanji:"古", on:"コ", kun:"ふるい", meaning:"Velho / antigo", strokes:5, examples:[{jp:"古い",read:"ふるい",pt:"velho/antigo"},{jp:"古典",read:"こてん",pt:"clássico"},{jp:"古代",read:"こだい",pt:"antiguidade"}] },
+      { kanji:"新", on:"シン", kun:"あたらしい・あらた", meaning:"Novo", strokes:13, examples:[{jp:"新しい",read:"あたらしい",pt:"novo"},{jp:"新聞",read:"しんぶん",pt:"jornal"},{jp:"新幹線",read:"しんかんせん",pt:"trem-bala"}] },
+      { kanji:"高", on:"コウ", kun:"たかい", meaning:"Alto / caro", strokes:10, examples:[{jp:"高い",read:"たかい",pt:"alto / caro"},{jp:"高校",read:"こうこう",pt:"ensino médio"},{jp:"最高",read:"さいこう",pt:"o melhor / máximo"}] },
+      { kanji:"低", on:"テイ", kun:"ひくい", meaning:"Baixo", strokes:7, examples:[{jp:"低い",read:"ひくい",pt:"baixo"},{jp:"低温",read:"ていおん",pt:"baixa temperatura"},{jp:"最低",read:"さいてい",pt:"o pior / mínimo"}] },
+      { kanji:"多", on:"タ", kun:"おおい", meaning:"Muitos", strokes:6, examples:[{jp:"多い",read:"おおい",pt:"muitos"},{jp:"多分",read:"たぶん",pt:"provavelmente"},{jp:"多数",read:"たすう",pt:"grande número"}] },
+      { kanji:"少", on:"ショウ", kun:"すくない・すこし", meaning:"Poucos", strokes:4, examples:[{jp:"少ない",read:"すくない",pt:"poucos"},{jp:"少し",read:"すこし",pt:"um pouco"},{jp:"少年",read:"しょうねん",pt:"jovem / menino"}] },
+      { kanji:"明", on:"メイ・ミョウ", kun:"あかるい・あける", meaning:"Claro / brilhante", strokes:8, examples:[{jp:"明るい",read:"あかるい",pt:"claro / alegre"},{jp:"明日",read:"あした",pt:"amanhã"},{jp:"説明",read:"せつめい",pt:"explicação"}] },
+      { kanji:"暗", on:"アン", kun:"くらい", meaning:"Escuro", strokes:13, examples:[{jp:"暗い",read:"くらい",pt:"escuro"},{jp:"暗記",read:"あんき",pt:"memorizar"},{jp:"暗号",read:"あんごう",pt:"código secreto"}] },
+      { kanji:"強", on:"キョウ", kun:"つよい", meaning:"Forte", strokes:11, examples:[{jp:"強い",read:"つよい",pt:"forte"},{jp:"勉強",read:"べんきょう",pt:"estudo"},{jp:"強制",read:"きょうせい",pt:"coerção / obrigar"}] },
+      { kanji:"弱", on:"ジャク", kun:"よわい", meaning:"Fraco", strokes:10, examples:[{jp:"弱い",read:"よわい",pt:"fraco"},{jp:"弱点",read:"じゃくてん",pt:"ponto fraco"},{jp:"弱者",read:"じゃくしゃ",pt:"pessoa vulnerável"}] },
+      { kanji:"長", on:"チョウ", kun:"ながい", meaning:"Longo / chefe", strokes:8, examples:[{jp:"長い",read:"ながい",pt:"longo"},{jp:"校長",read:"こうちょう",pt:"diretor(a)"},{jp:"身長",read:"しんちょう",pt:"altura corporal"}] },
+      { kanji:"短", on:"タン", kun:"みじかい", meaning:"Curto", strokes:12, examples:[{jp:"短い",read:"みじかい",pt:"curto"},{jp:"短所",read:"たんしょ",pt:"ponto fraco"},{jp:"短期",read:"たんき",pt:"curto prazo"}] },
+      { kanji:"広", on:"コウ", kun:"ひろい", meaning:"Amplo / largo", strokes:5, examples:[{jp:"広い",read:"ひろい",pt:"amplo"},{jp:"広場",read:"ひろば",pt:"praça"},{jp:"広告",read:"こうこく",pt:"publicidade"}] },
+      { kanji:"週", on:"シュウ", kun:"—", meaning:"Semana", strokes:11, examples:[{jp:"今週",read:"こんしゅう",pt:"esta semana"},{jp:"来週",read:"らいしゅう",pt:"semana que vem"},{jp:"毎週",read:"まいしゅう",pt:"toda semana"}] },
+      { kanji:"毎", on:"マイ", kun:"ごと", meaning:"Cada / todo", strokes:6, examples:[{jp:"毎日",read:"まいにち",pt:"todos os dias"},{jp:"毎週",read:"まいしゅう",pt:"toda semana"},{jp:"毎年",read:"まいとし",pt:"todo ano"}] },
+      { kanji:"今", on:"コン・キン", kun:"いま", meaning:"Agora / atual", strokes:4, examples:[{jp:"今",read:"いま",pt:"agora"},{jp:"今日",read:"きょう",pt:"hoje"},{jp:"今年",read:"ことし",pt:"este ano"}] },
+      { kanji:"昨", on:"サク", kun:"—", meaning:"Ontem / passado", strokes:9, examples:[{jp:"昨日",read:"きのう",pt:"ontem"},{jp:"昨年",read:"さくねん",pt:"ano passado"},{jp:"昨夜",read:"さくや",pt:"ontem à noite"}] },
+      { kanji:"朝", on:"チョウ", kun:"あさ", meaning:"Manhã", strokes:12, examples:[{jp:"朝",read:"あさ",pt:"manhã"},{jp:"今朝",read:"けさ",pt:"esta manhã"},{jp:"毎朝",read:"まいあさ",pt:"toda manhã"}] },
+      { kanji:"昼", on:"チュウ", kun:"ひる", meaning:"Dia / meio-dia", strokes:9, examples:[{jp:"昼",read:"ひる",pt:"dia / meio-dia"},{jp:"昼食",read:"ちゅうしょく",pt:"almoço"},{jp:"昼間",read:"ひるま",pt:"durante o dia"}] },
+      { kanji:"夜", on:"ヤ", kun:"よる・よ", meaning:"Noite", strokes:8, examples:[{jp:"夜",read:"よる",pt:"noite"},{jp:"今夜",read:"こんや",pt:"esta noite"},{jp:"夜中",read:"よなか",pt:"meia-noite"}] },
+      { kanji:"春", on:"シュン", kun:"はる", meaning:"Primavera", strokes:9, examples:[{jp:"春",read:"はる",pt:"primavera"},{jp:"春休み",read:"はるやすみ",pt:"férias de primavera"},{jp:"青春",read:"せいしゅん",pt:"juventude"}] },
+      { kanji:"夏", on:"カ・ゲ", kun:"なつ", meaning:"Verão", strokes:10, examples:[{jp:"夏",read:"なつ",pt:"verão"},{jp:"夏休み",read:"なつやすみ",pt:"férias de verão"},{jp:"初夏",read:"しょか",pt:"início do verão"}] },
+      { kanji:"秋", on:"シュウ", kun:"あき", meaning:"Outono", strokes:9, examples:[{jp:"秋",read:"あき",pt:"outono"},{jp:"秋分",read:"しゅうぶん",pt:"equinócio de outono"},{jp:"晩秋",read:"ばんしゅう",pt:"fim do outono"}] },
+      { kanji:"冬", on:"トウ", kun:"ふゆ", meaning:"Inverno", strokes:5, examples:[{jp:"冬",read:"ふゆ",pt:"inverno"},{jp:"冬休み",read:"ふゆやすみ",pt:"férias de inverno"},{jp:"真冬",read:"まふゆ",pt:"pleno inverno"}] },
+      { kanji:"午", on:"ゴ", kun:"—", meaning:"Meio-dia (hora do cavalo)", strokes:4, examples:[{jp:"午前",read:"ごぜん",pt:"AM / manhã"},{jp:"午後",read:"ごご",pt:"PM / tarde"},{jp:"正午",read:"しょうご",pt:"meio-dia exato"}] },
+      { kanji:"家", on:"カ・ケ", kun:"いえ・うち", meaning:"Casa / família", strokes:10, examples:[{jp:"家",read:"いえ",pt:"casa"},{jp:"家族",read:"かぞく",pt:"família"},{jp:"帰宅",read:"きたく",pt:"voltar para casa"}] },
+      { kanji:"室", on:"シツ", kun:"—", meaning:"Sala / quarto", strokes:9, examples:[{jp:"教室",read:"きょうしつ",pt:"sala de aula"},{jp:"洋室",read:"ようしつ",pt:"quarto ocidental"},{jp:"室内",read:"しつない",pt:"interior"}] },
+      { kanji:"門", on:"モン", kun:"かど", meaning:"Portão", strokes:8, examples:[{jp:"門",read:"もん",pt:"portão"},{jp:"専門",read:"せんもん",pt:"especialidade"},{jp:"正門",read:"せいもん",pt:"portão principal"}] },
+      { kanji:"近", on:"キン", kun:"ちかい", meaning:"Perto", strokes:7, examples:[{jp:"近い",read:"ちかい",pt:"perto"},{jp:"近く",read:"ちかく",pt:"perto / nas proximidades"},{jp:"最近",read:"さいきん",pt:"recentemente"}] },
+      { kanji:"遠", on:"エン・オン", kun:"とおい", meaning:"Longe", strokes:13, examples:[{jp:"遠い",read:"とおい",pt:"longe"},{jp:"遠足",read:"えんそく",pt:"excursão escolar"},{jp:"遠慮",read:"えんりょ",pt:"reserva / timidez"}] },
+      { kanji:"前", on:"ゼン", kun:"まえ", meaning:"Antes / frente", strokes:9, examples:[{jp:"前",read:"まえ",pt:"frente / antes"},{jp:"名前",read:"なまえ",pt:"nome"},{jp:"以前",read:"いぜん",pt:"antes / anteriormente"}] },
+      { kanji:"後", on:"ゴ・コウ", kun:"あと・うしろ", meaning:"Depois / atrás", strokes:9, examples:[{jp:"後で",read:"あとで",pt:"depois"},{jp:"午後",read:"ごご",pt:"tarde / PM"},{jp:"最後",read:"さいご",pt:"o último / o final"}] },
+      { kanji:"外", on:"ガイ・ゲ", kun:"そと・はずれる", meaning:"Fora / exterior", strokes:5, examples:[{jp:"外",read:"そと",pt:"fora"},{jp:"海外",read:"かいがい",pt:"exterior (país)"},{jp:"外国",read:"がいこく",pt:"país estrangeiro"}] },
+      { kanji:"内", on:"ナイ・ダイ", kun:"うち", meaning:"Dentro / interior", strokes:4, examples:[{jp:"内",read:"うち",pt:"dentro / nossa parte"},{jp:"案内",read:"あんない",pt:"guia / orientação"},{jp:"室内",read:"しつない",pt:"interior"}] },
+      { kanji:"安", on:"アン", kun:"やすい", meaning:"Barato / seguro", strokes:6, examples:[{jp:"安い",read:"やすい",pt:"barato"},{jp:"安全",read:"あんぜん",pt:"segurança"},{jp:"不安",read:"ふあん",pt:"ansiedade"}] },
+      { kanji:"困", on:"コン", kun:"こまる", meaning:"Estar em apuros", strokes:7, examples:[{jp:"困る",read:"こまる",pt:"estar em apuros"},{jp:"困難",read:"こんなん",pt:"dificuldade"},{jp:"困惑",read:"こんわく",pt:"perplexidade"}] },
+      { kanji:"使", on:"シ", kun:"つかう", meaning:"Usar", strokes:8, examples:[{jp:"使う",read:"つかう",pt:"usar"},{jp:"大使",read:"たいし",pt:"embaixador"},{jp:"使い方",read:"つかいかた",pt:"como usar / modo de uso"}] },
+      { kanji:"教", on:"キョウ", kun:"おしえる", meaning:"Ensinar", strokes:11, examples:[{jp:"教える",read:"おしえる",pt:"ensinar"},{jp:"教室",read:"きょうしつ",pt:"sala de aula"},{jp:"宗教",read:"しゅうきょう",pt:"religião"}] },
+      { kanji:"帰", on:"キ", kun:"かえる", meaning:"Voltar", strokes:10, examples:[{jp:"帰る",read:"かえる",pt:"voltar"},{jp:"帰国",read:"きこく",pt:"voltar ao país"},{jp:"帰り道",read:"かえりみち",pt:"caminho de volta"}] },
+      { kanji:"起", on:"キ", kun:"おきる", meaning:"Levantar / acontecer", strokes:10, examples:[{jp:"起きる",read:"おきる",pt:"acordar / levantar"},{jp:"起こす",read:"おこす",pt:"acordar (alguém)"},{jp:"起動",read:"きどう",pt:"inicializar"}] },
+      { kanji:"入", on:"ニュウ", kun:"はいる・いれる", meaning:"Entrar", strokes:2, examples:[{jp:"入る",read:"はいる",pt:"entrar"},{jp:"入口",read:"いりぐち",pt:"entrada"},{jp:"輸入",read:"ゆにゅう",pt:"importação"}] },
+      { kanji:"出", on:"シュツ", kun:"でる・だす", meaning:"Sair / emitir", strokes:5, examples:[{jp:"出る",read:"でる",pt:"sair"},{jp:"出口",read:"でぐち",pt:"saída"},{jp:"輸出",read:"ゆしゅつ",pt:"exportação"}] },
+      { kanji:"開", on:"カイ", kun:"あく・ひらく", meaning:"Abrir", strokes:12, examples:[{jp:"開く",read:"ひらく",pt:"abrir"},{jp:"公開",read:"こうかい",pt:"abertura pública"},{jp:"開発",read:"かいはつ",pt:"desenvolvimento"}] },
+      { kanji:"閉", on:"ヘイ", kun:"しまる・とじる", meaning:"Fechar", strokes:11, examples:[{jp:"閉まる",read:"しまる",pt:"fechar (intrans.)"},{jp:"閉店",read:"へいてん",pt:"fechar a loja"},{jp:"閉会",read:"へいかい",pt:"encerramento"}] },
+      { kanji:"買", on:"バイ", kun:"かう", meaning:"Comprar", strokes:12, examples:[{jp:"買う",read:"かう",pt:"comprar"},{jp:"買い物",read:"かいもの",pt:"compras"},{jp:"売買",read:"ばいばい",pt:"compra e venda"}] },
+      { kanji:"売", on:"バイ", kun:"うる", meaning:"Vender", strokes:7, examples:[{jp:"売る",read:"うる",pt:"vender"},{jp:"売り場",read:"うりば",pt:"balcão de venda"},{jp:"販売",read:"はんばい",pt:"vendas"}] },
+      { kanji:"作", on:"サク・サ", kun:"つくる", meaning:"Fazer / criar", strokes:7, examples:[{jp:"作る",read:"つくる",pt:"fazer / criar"},{jp:"作品",read:"さくひん",pt:"obra"},{jp:"製作",read:"せいさく",pt:"produção"}] },
+      { kanji:"映", on:"エイ", kun:"うつる", meaning:"Projetar / refletir", strokes:9, examples:[{jp:"映画",read:"えいが",pt:"filme"},{jp:"映像",read:"えいぞう",pt:"imagem / vídeo"},{jp:"上映",read:"じょうえい",pt:"exibição de filme"}] },
+      { kanji:"画", on:"ガ・カク", kun:"—", meaning:"Imagem / pintura", strokes:8, examples:[{jp:"映画",read:"えいが",pt:"filme"},{jp:"絵画",read:"かいが",pt:"pintura / quadro"},{jp:"漫画",read:"まんが",pt:"manga / quadrinho"}] },
+    ]
+  },
+
+  N3: {
+    label: "N3",
+    description: "Nível intermediário — ~370 kanjis",
+    cards: [
+      { kanji:"街", on:"ガイ・カイ", kun:"まち", meaning:"Rua / cidade", strokes:12, examples:[{jp:"街",read:"まち",pt:"rua / cidade"},{jp:"繁華街",read:"はんかがい",pt:"área comercial"},{jp:"商店街",read:"しょうてんがい",pt:"rua de comércio"}] },
+      { kanji:"橋", on:"キョウ", kun:"はし", meaning:"Ponte", strokes:16, examples:[{jp:"橋",read:"はし",pt:"ponte"},{jp:"鉄橋",read:"てっきょう",pt:"ponte de ferro"},{jp:"歩道橋",read:"ほどうきょう",pt:"passarela"}] },
+      { kanji:"島", on:"トウ", kun:"しま", meaning:"Ilha", strokes:10, examples:[{jp:"島",read:"しま",pt:"ilha"},{jp:"半島",read:"はんとう",pt:"península"},{jp:"北海道",read:"ほっかいどう",pt:"Hokkaido"}] },
+      { kanji:"港", on:"コウ", kun:"みなと", meaning:"Porto", strokes:12, examples:[{jp:"港",read:"みなと",pt:"porto"},{jp:"空港",read:"くうこう",pt:"aeroporto"},{jp:"港町",read:"みなとまち",pt:"cidade portuária"}] },
+      { kanji:"族", on:"ゾク", kun:"—", meaning:"Clã / família / grupo", strokes:11, examples:[{jp:"家族",read:"かぞく",pt:"família"},{jp:"民族",read:"みんぞく",pt:"etnia"},{jp:"部族",read:"ぶぞく",pt:"tribo"}] },
+      { kanji:"文", on:"ブン・モン", kun:"ふみ", meaning:"Escrita / cultura / letra", strokes:4, examples:[{jp:"文化",read:"ぶんか",pt:"cultura"},{jp:"文字",read:"もじ",pt:"caractere"},{jp:"作文",read:"さくぶん",pt:"redação"}] },
+      { kanji:"化", on:"カ・ケ", kun:"ばける", meaning:"Transformar / mudar", strokes:4, examples:[{jp:"文化",read:"ぶんか",pt:"cultura"},{jp:"変化",read:"へんか",pt:"mudança"},{jp:"進化",read:"しんか",pt:"evolução"}] },
+      { kanji:"政", on:"セイ・ショウ", kun:"まつりごと", meaning:"Política / governo", strokes:9, examples:[{jp:"政治",read:"せいじ",pt:"política"},{jp:"政府",read:"せいふ",pt:"governo"},{jp:"行政",read:"ぎょうせい",pt:"administração pública"}] },
+      { kanji:"経", on:"ケイ・キョウ", kun:"へる", meaning:"Administrar / passar por", strokes:11, examples:[{jp:"経済",read:"けいざい",pt:"economia"},{jp:"経験",read:"けいけん",pt:"experiência"},{jp:"経営",read:"けいえい",pt:"gestão de empresa"}] },
+      { kanji:"済", on:"サイ", kun:"すむ", meaning:"Concluir / economia", strokes:11, examples:[{jp:"経済",read:"けいざい",pt:"economia"},{jp:"済む",read:"すむ",pt:"terminar / concluir"},{jp:"返済",read:"へんさい",pt:"reembolso"}] },
+      { kanji:"働", on:"ドウ", kun:"はたらく", meaning:"Trabalhar", strokes:13, examples:[{jp:"働く",read:"はたらく",pt:"trabalhar"},{jp:"労働",read:"ろうどう",pt:"trabalho / labor"},{jp:"共働き",read:"ともばたらき",pt:"casal que trabalha"}] },
+      { kanji:"問", on:"モン", kun:"とう", meaning:"Perguntar / questão", strokes:11, examples:[{jp:"問題",read:"もんだい",pt:"problema"},{jp:"質問",read:"しつもん",pt:"pergunta"},{jp:"問い合わせ",read:"といあわせ",pt:"consulta / contato"}] },
+      { kanji:"答", on:"トウ", kun:"こたえる", meaning:"Responder", strokes:12, examples:[{jp:"答える",read:"こたえる",pt:"responder"},{jp:"解答",read:"かいとう",pt:"resposta (de exercício)"},{jp:"回答",read:"かいとう",pt:"resposta / feedback"}] },
+      { kanji:"試", on:"シ", kun:"こころみる", meaning:"Tentar / testar", strokes:13, examples:[{jp:"試験",read:"しけん",pt:"exame"},{jp:"試合",read:"しあい",pt:"jogo / partida"},{jp:"試す",read:"ためす",pt:"tentar / testar"}] },
+      { kanji:"験", on:"ケン・ゲン", kun:"—", meaning:"Experiência / exame", strokes:18, examples:[{jp:"試験",read:"しけん",pt:"exame"},{jp:"経験",read:"けいけん",pt:"experiência"},{jp:"実験",read:"じっけん",pt:"experimento"}] },
+      { kanji:"関", on:"カン", kun:"せき・かかわる", meaning:"Relacionado / barreira", strokes:14, examples:[{jp:"関係",read:"かんけい",pt:"relação / relação"},{jp:"関心",read:"かんしん",pt:"interesse"},{jp:"関西",read:"かんさい",pt:"região de Kansai"}] },
+      { kanji:"係", on:"ケイ", kun:"かかる・かかり", meaning:"Responsável / relacionado", strokes:9, examples:[{jp:"関係",read:"かんけい",pt:"relação"},{jp:"係員",read:"かかりいん",pt:"funcionário responsável"},{jp:"係長",read:"かかりちょう",pt:"chefe de seção"}] },
+      { kanji:"感", on:"カン", kun:"—", meaning:"Sentimento / sensação", strokes:13, examples:[{jp:"感じる",read:"かんじる",pt:"sentir"},{jp:"感謝",read:"かんしゃ",pt:"gratidão"},{jp:"感動",read:"かんどう",pt:"emoção / comoção"}] },
+      { kanji:"想", on:"ソウ・ソ", kun:"おもう", meaning:"Pensar / imaginar", strokes:13, examples:[{jp:"思想",read:"しそう",pt:"pensamento / ideologia"},{jp:"想像",read:"そうぞう",pt:"imaginação"},{jp:"理想",read:"りそう",pt:"ideal"}] },
+      { kanji:"意", on:"イ", kun:"—", meaning:"Intenção / significado", strokes:13, examples:[{jp:"意味",read:"いみ",pt:"significado"},{jp:"意見",read:"いけん",pt:"opinião"},{jp:"注意",read:"ちゅうい",pt:"atenção / cuidado"}] },
+    ]
+  },
+
+  N2: {
+    label: "N2",
+    description: "Nível pré-avançado — ~370 kanjis adicionais",
+    cards: [
+      { kanji:"境", on:"キョウ・ケイ", kun:"さかい", meaning:"Fronteira / limite", strokes:14, examples:[{jp:"環境",read:"かんきょう",pt:"meio ambiente"},{jp:"境界",read:"きょうかい",pt:"fronteira / limite"},{jp:"国境",read:"こっきょう",pt:"fronteira nacional"}] },
+      { kanji:"環", on:"カン", kun:"—", meaning:"Anel / círculo / ambiente", strokes:17, examples:[{jp:"環境",read:"かんきょう",pt:"meio ambiente"},{jp:"循環",read:"じゅんかん",pt:"circulação / ciclo"},{jp:"環状",read:"かんじょう",pt:"circular / em anel"}] },
+      { kanji:"況", on:"キョウ", kun:"—", meaning:"Condição / situação", strokes:8, examples:[{jp:"状況",read:"じょうきょう",pt:"situação"},{jp:"況して",read:"まして",pt:"muito mais"},{jp:"近況",read:"きんきょう",pt:"situação recente"}] },
+      { kanji:"述", on:"ジュツ", kun:"のべる", meaning:"Declarar / expor", strokes:8, examples:[{jp:"述べる",read:"のべる",pt:"declarar / expor"},{jp:"記述",read:"きじゅつ",pt:"descrição / registro"},{jp:"陳述",read:"ちんじゅつ",pt:"declaração"}] },
+      { kanji:"制", on:"セイ", kun:"—", meaning:"Sistema / controle", strokes:8, examples:[{jp:"制度",read:"せいど",pt:"sistema"},{jp:"制限",read:"せいげん",pt:"restrição / limite"},{jp:"規制",read:"きせい",pt:"regulamentação"}] },
+      { kanji:"複", on:"フク", kun:"—", meaning:"Múltiplo / repetir", strokes:14, examples:[{jp:"複雑",read:"ふくざつ",pt:"complexo"},{jp:"複数",read:"ふくすう",pt:"plural / múltiplos"},{jp:"複製",read:"ふくせい",pt:"reprodução / cópia"}] },
+      { kanji:"雑", on:"ザツ・ゾウ", kun:"—", meaning:"Misturado / complexo", strokes:14, examples:[{jp:"複雑",read:"ふくざつ",pt:"complexo"},{jp:"雑誌",read:"ざっし",pt:"revista"},{jp:"雑談",read:"ざつだん",pt:"bate-papo"}] },
+      { kanji:"比", on:"ヒ", kun:"くらべる", meaning:"Comparar / proporção", strokes:4, examples:[{jp:"比べる",read:"くらべる",pt:"comparar"},{jp:"比較",read:"ひかく",pt:"comparação"},{jp:"日本語対比",read:"にほんごたいひ",pt:"contraste com japonês"}] },
+      { kanji:"較", on:"カク・コウ", kun:"—", meaning:"Comparar", strokes:13, examples:[{jp:"比較",read:"ひかく",pt:"comparação"},{jp:"比較的",read:"ひかくてき",pt:"relativamente"},{jp:"較差",read:"かくさ",pt:"diferença / amplitude"}] },
+      { kanji:"識", on:"シキ", kun:"—", meaning:"Conhecimento / reconhecer", strokes:19, examples:[{jp:"知識",read:"ちしき",pt:"conhecimento"},{jp:"常識",read:"じょうしき",pt:"senso comum"},{jp:"認識",read:"にんしき",pt:"reconhecimento"}] },
+      { kanji:"批", on:"ヒ", kun:"—", meaning:"Criticar", strokes:7, examples:[{jp:"批判",read:"ひはん",pt:"crítica"},{jp:"批評",read:"ひひょう",pt:"crítica / avaliação"},{jp:"批准",read:"ひじゅん",pt:"ratificação"}] },
+      { kanji:"判", on:"ハン・バン", kun:"わかる", meaning:"Julgar / decidir", strokes:7, examples:[{jp:"判断",read:"はんだん",pt:"julgamento / decisão"},{jp:"裁判",read:"さいばん",pt:"julgamento / processo"},{jp:"判明",read:"はんめい",pt:"esclarecimento"}] },
+      { kanji:"断", on:"ダン", kun:"たつ・ことわる", meaning:"Cortar / recusar / decidir", strokes:11, examples:[{jp:"判断",read:"はんだん",pt:"julgamento"},{jp:"断る",read:"ことわる",pt:"recusar"},{jp:"中断",read:"ちゅうだん",pt:"interrupção"}] },
+      { kanji:"確", on:"カク", kun:"たしか", meaning:"Confirmar / certo", strokes:15, examples:[{jp:"確認",read:"かくにん",pt:"confirmação"},{jp:"確かめる",read:"たしかめる",pt:"verificar"},{jp:"正確",read:"せいかく",pt:"preciso / exato"}] },
+      { kanji:"認", on:"ニン", kun:"みとめる", meaning:"Reconhecer / admitir", strokes:14, examples:[{jp:"確認",read:"かくにん",pt:"confirmação"},{jp:"認める",read:"みとめる",pt:"reconhecer / admitir"},{jp:"認識",read:"にんしき",pt:"reconhecimento"}] },
+    ]
+  },
+
+  N1: {
+    label: "N1",
+    description: "Nível avançado — ~370+ kanjis difíceis",
+    cards: [
+      { kanji:"欺", on:"ギ", kun:"あざむく", meaning:"Enganar / ludibriar", strokes:12, examples:[{jp:"欺く",read:"あざむく",pt:"enganar"},{jp:"詐欺",read:"さぎ",pt:"fraude / golpe"},{jp:"欺瞞",read:"ぎまん",pt:"engano / fraude"}] },
+      { kanji:"虚", on:"キョ・コ", kun:"むなしい", meaning:"Vazio / falso / fictício", strokes:11, examples:[{jp:"虚偽",read:"きょぎ",pt:"mentira / falsidade"},{jp:"虚構",read:"きょこう",pt:"ficção"},{jp:"謙虚",read:"けんきょ",pt:"humildade"}] },
+      { kanji:"憂", on:"ユウ", kun:"うれえる", meaning:"Tristeza / preocupação", strokes:15, examples:[{jp:"憂鬱",read:"ゆううつ",pt:"melancolia / depressão"},{jp:"憂慮",read:"ゆうりょ",pt:"preocupação / inquietação"},{jp:"憂える",read:"うれえる",pt:"estar preocupado"}] },
+      { kanji:"鬱", on:"ウツ", kun:"—", meaning:"Depressão / denso", strokes:29, examples:[{jp:"憂鬱",read:"ゆううつ",pt:"melancolia"},{jp:"鬱病",read:"うつびょう",pt:"depressão (doença)"},{jp:"鬱蒼",read:"うっそう",pt:"luxuriante / denso"}] },
+      { kanji:"曖", on:"アイ", kun:"—", meaning:"Ambíguo / obscuro", strokes:17, examples:[{jp:"曖昧",read:"あいまい",pt:"ambíguo"},{jp:"曖昧さ",read:"あいまいさ",pt:"ambiguidade"},{jp:"曖昧な表現",read:"あいまいなひょうげん",pt:"expressão ambígua"}] },
+      { kanji:"昧", on:"マイ・バイ", kun:"—", meaning:"Escuro / ignorante", strokes:9, examples:[{jp:"曖昧",read:"あいまい",pt:"ambíguo"},{jp:"三昧",read:"さんまい・ざんまい",pt:"absorção total em algo"},{jp:"愚昧",read:"ぐまい",pt:"ignorância"}] },
+      { kanji:"賜", on:"シ", kun:"たまわる", meaning:"Conceder / outorgar (de superior)", strokes:15, examples:[{jp:"賜る",read:"たまわる",pt:"receber (de superior)"},{jp:"下賜",read:"かし",pt:"concessão imperial"},{jp:"恩賜",read:"おんし",pt:"dádiva / graça imperial"}] },
+      { kanji:"諭", on:"ユ", kun:"さとす", meaning:"Aconselhar / instruir", strokes:16, examples:[{jp:"諭す",read:"さとす",pt:"aconselhar / admoestar"},{jp:"訓諭",read:"くんゆ",pt:"instrução moral"},{jp:"教諭",read:"きょうゆ",pt:"professor (título formal)"}] },
+      { kanji:"傲", on:"ゴウ", kun:"おごる", meaning:"Arrogante", strokes:13, examples:[{jp:"傲慢",read:"ごうまん",pt:"arrogância"},{jp:"傲然",read:"ごうぜん",pt:"arrogantemente"},{jp:"傲岸",read:"ごうがん",pt:"altivez"}] },
+      { kanji:"慢", on:"マン", kun:"—", meaning:"Arrogante / desleixado / lento", strokes:14, examples:[{jp:"傲慢",read:"ごうまん",pt:"arrogância"},{jp:"我慢",read:"がまん",pt:"paciência / suportar"},{jp:"怠慢",read:"たいまん",pt:"negligência"}] },
+      { kanji:"葛", on:"カツ・カッ", kun:"くず", meaning:"Kudzu / conflito", strokes:12, examples:[{jp:"葛藤",read:"かっとう",pt:"conflito interno"},{jp:"葛",read:"くず",pt:"planta kudzu"},{jp:"葛粉",read:"くずこ",pt:"amido de kudzu"}] },
+      { kanji:"藤", on:"トウ", kun:"ふじ", meaning:"Glicínia / trepadeira", strokes:18, examples:[{jp:"葛藤",read:"かっとう",pt:"conflito"},{jp:"藤色",read:"ふじいろ",pt:"cor lilás"},{jp:"藤棚",read:"ふじだな",pt:"caramanchão de glicínia"}] },
+      { kanji:"逡", on:"シュン", kun:"—", meaning:"Recuar / hesitar", strokes:10, examples:[{jp:"逡巡",read:"しゅんじゅん",pt:"hesitação / indecisão"},{jp:"逡巡する",read:"しゅんじゅんする",pt:"hesitar"},{jp:"—",read:"—",pt:"(raro fora de 逡巡)"}] },
+      { kanji:"巡", on:"ジュン", kun:"めぐる", meaning:"Percorrer / patrulhar", strokes:6, examples:[{jp:"巡る",read:"めぐる",pt:"percorrer / circular"},{jp:"巡回",read:"じゅんかい",pt:"ronda / patrulha"},{jp:"逡巡",read:"しゅんじゅん",pt:"hesitação"}] },
+      { kanji:"醸", on:"ジョウ", kun:"かもす", meaning:"Fermentar / produzir", strokes:20, examples:[{jp:"醸造",read:"じょうぞう",pt:"fermentação / produção de sake"},{jp:"醸す",read:"かもす",pt:"fermentar / provocar"},{jp:"醸成",read:"じょうせい",pt:"cultivar / criar (ambiente)"}] },
+    ]
+  }
+};
+
+/* ===================== APP STATE ===================== */
+let currentLevel = 'N5';
+let deck = [];
+let index = 0;
+let known = new Set();
+let unknown = new Set();
+let isFlipped = false;
+let filterMode = false;
+
+/* ===================== INIT ===================== */
+function init() {
+  buildTabs();
+  setLevel('N5');
+}
+
+function buildTabs() {
+  const container = document.getElementById('levelTabs');
+  Object.keys(kanjiData).forEach(lvl => {
+    const btn = document.createElement('button');
+    btn.className = 'level-btn';
+    btn.id = 'tab-' + lvl;
+    btn.innerHTML = `${lvl} <span class="badge">${kanjiData[lvl].cards.length}</span>`;
+    btn.onclick = () => setLevel(lvl);
+    container.appendChild(btn);
+  });
+}
+
+function setLevel(lvl) {
+  currentLevel = lvl;
+  filterMode = false;
+  deck = [...kanjiData[lvl].cards].map((c, i) => ({...c, id: lvl+i}));
+  index = 0;
+  known.clear(); unknown.clear();
+  document.querySelectorAll('.level-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('tab-' + lvl).classList.add('active');
+  document.getElementById('levelInfo').textContent = kanjiData[lvl].description;
+  renderCard();
+  updateStats();
+}
+
+/* ===================== RENDER ===================== */
+function renderCard() {
+  if (!deck.length) {
+    document.getElementById('cardFront').innerHTML = '<div class="kanji-display" style="font-size:3rem">完了</div><p class="hint-flip" style="margin-top:0.5rem">Nenhum card neste filtro.</p>';
+    document.getElementById('cardBack').innerHTML = '';
+    updateProgress();
+    return;
+  }
+
+  const card = deck[index];
+  isFlipped = false;
+  document.getElementById('cardInner').classList.remove('flipped');
+  document.getElementById('resultBtns').classList.remove('visible');
+
+  // Front
+  document.getElementById('cardFront').innerHTML = `
+    <div class="kanji-display">${card.kanji}</div>
+    <p class="hint-flip">Clique para revelar ↩</p>
+  `;
+
+  // Examples HTML
+  const exHTML = card.examples.map(e => `
+    <div class="example-word">
+      <span class="ex-jp">${e.jp}</span>
+      <span class="ex-read">${e.read}</span>
+      <span class="ex-pt">${e.pt}</span>
+    </div>
+  `).join('');
+
+  // Back
+  document.getElementById('cardBack').innerHTML = `
+    <div class="back-content">
+      <div>
+        <span class="label-on">On'yomi</span>
+        <span class="reading-on">${card.on || '—'}</span>
+        <span class="label-kun">Kun'yomi</span>
+        <span class="reading-kun">${card.kun || '—'}</span>
+      </div>
+      <div class="meaning">${card.meaning}</div>
+      <div class="stroke-count">${card.strokes} traço${card.strokes>1?'s':''}</div>
+      <div class="divider"></div>
+      <div class="examples-title">Exemplos</div>
+      <div class="examples">${exHTML}</div>
+    </div>
+  `;
+
+  updateProgress();
+  updateNavBtns();
+}
+
+function updateProgress() {
+  const total = deck.length;
+  const pct = total ? Math.round(((index + 1) / total) * 100) : 0;
+  document.getElementById('progressFill').style.width = pct + '%';
+  document.getElementById('progressText').textContent = total ? `${index+1} / ${total}` : '0 / 0';
+}
+
+function updateNavBtns() {
+  document.getElementById('prevBtn').disabled = index <= 0;
+  document.getElementById('nextBtn').disabled = index >= deck.length - 1;
+}
+
+function updateStats() {
+  const total = kanjiData[currentLevel].cards.length;
+  document.getElementById('statTotal').textContent   = total;
+  document.getElementById('statKnown').textContent   = known.size;
+  document.getElementById('statUnknown').textContent = unknown.size;
+}
+
+/* ===================== INTERACTIONS ===================== */
+function flipCard() {
+  if (!deck.length) return;
+  isFlipped = !isFlipped;
+  document.getElementById('cardInner').classList.toggle('flipped', isFlipped);
+  document.getElementById('resultBtns').classList.toggle('visible', isFlipped);
+}
+
+function navigate(dir) {
+  index = Math.max(0, Math.min(deck.length - 1, index + dir));
+  renderCard();
+}
+
+function markCard(isKnown) {
+  if (!deck.length) return;
+  const card = deck[index];
+  if (isKnown) { known.add(card.id); unknown.delete(card.id); }
+  else         { unknown.add(card.id); known.delete(card.id); }
+  updateStats();
+  if (index < deck.length - 1) navigate(1);
+  else {
+    document.getElementById('resultBtns').classList.remove('visible');
+    isFlipped = false;
+    document.getElementById('cardInner').classList.remove('flipped');
+  }
+}
+
+function shuffleDeck() {
+  filterMode = false;
+  deck = [...kanjiData[currentLevel].cards].map((c, i) => ({...c, id: currentLevel+i}));
+  for (let i = deck.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [deck[i], deck[j]] = [deck[j], deck[i]];
+  }
+  index = 0;
+  renderCard();
+}
+
+function resetDeck() {
+  known.clear(); unknown.clear();
+  filterMode = false;
+  deck = [...kanjiData[currentLevel].cards].map((c, i) => ({...c, id: currentLevel+i}));
+  index = 0;
+  renderCard();
+  updateStats();
+}
+
+function filterUnknown() {
+  if (!unknown.size) { alert('Nenhum card marcado como "Não sei" ainda!'); return; }
+  const allCards = kanjiData[currentLevel].cards.map((c, i) => ({...c, id: currentLevel+i}));
+  deck = allCards.filter(c => unknown.has(c.id));
+  index = 0;
+  filterMode = true;
+  renderCard();
+}
+
+/* Keyboard navigation */
+document.addEventListener('keydown', e => {
+  if (e.key === 'ArrowRight' || e.key === 'ArrowDown') navigate(1);
+  else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') navigate(-1);
+  else if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); flipCard(); }
+  else if (e.key === 'k' || e.key === 'K') markCard(true);
+  else if (e.key === 'x' || e.key === 'X') markCard(false);
+});
+
+init();
+</script>
+</body>
+</html>
